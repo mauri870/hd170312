@@ -186,7 +186,7 @@ def sap_of_all_sectors():
 
 
 def _phase(t):
-    return ((np.asarray(t) - figure.SHALLOW_ANCHOR) / (figure.DELTA_T / 13)) % 1.0
+    return ((np.asarray(t) - figure.DEEP_ANCHOR) / (figure.DELTA_T / 13)) % 1.0
 
 
 def _panel_a(monkeypatch, tmp_path, arrays=None, sn_arrays=None):
@@ -205,9 +205,9 @@ def _panel_a(monkeypatch, tmp_path, arrays=None, sn_arrays=None):
 
 
 def test_the_four_lines_of_panel_a_are_at_the_phases_of_the_anchors_over_the_137_90_d_orbit_and_half_an_orbit_later():
-    deep = ((figure.DEEP_ANCHOR - figure.SHALLOW_ANCHOR) / (figure.DELTA_T / 13)) % 1.0
-    assert [(round(x, 6), kind, only) for x, kind, only in figure.LINES] == [(0.0, "shallow", False), (round(deep, 6), "deep", False), (0.5, "shallow", True), (round((deep + 0.5) % 1.0, 6), "deep", True)]
-    assert abs(deep - 0.71876) < 1e-4
+    shallow = ((figure.SHALLOW_ANCHOR - figure.DEEP_ANCHOR) / (figure.DELTA_T / 13)) % 1.0
+    assert [(round(x, 6), kind, only) for x, kind, only in figure.LINES] == [(0.0, "deep", False), (round(shallow, 6), "shallow", False), (0.5, "deep", True), (round((shallow + 0.5) % 1.0, 6), "shallow", True)]
+    assert abs(shallow - 0.28124) < 1e-4
 
 
 def test_every_observed_eclipse_lies_on_a_solid_line_and_the_egress_and_the_2027_eclipse_on_the_dashed_ones():
@@ -215,7 +215,9 @@ def test_every_observed_eclipse_lies_on_a_solid_line_and_the_egress_and_the_2027
     dashed = {kind: x for x, kind, only in figure.LINES if only}
     for event in figure.EVENTS:
         assert abs(figure.marker_phase(event["time"]) - solid[event["kind"]]) < 0.01, event
-    assert figure.marker_phase(figure.EVENTS[-1]["time"]) < 0.01 and figure.marker_phase(figure.EVENTS[-1]["time"]) > -0.01, "the eclipse of sector 103 is at phase 0, wrapped, not 1"
+    for event in figure.EVENTS:
+        if event["kind"] == "deep":
+            assert -0.01 < figure.marker_phase(event["time"]) < 0.01, "a deep eclipse seen is at phase 0, wrapped, not 1"
     assert abs(figure.marker_phase(figure.EGRESS["time"]) - dashed["shallow"]) < 0.01
     assert abs(figure.marker_phase(figure.march_eclipse()) - dashed["deep"]) < 0.01 and abs(figure.march_eclipse() - 4475.815) < 0.01
 
@@ -406,15 +408,15 @@ def test_a_bar_runs_from_the_phase_of_its_first_cadence_to_that_of_its_last_and_
     y = figure.row_y(101)
     bars = [patch for patch in ax.patches if abs(patch.get_y() + patch.get_height() / 2 - y) < 1e-9]
     first = float(_phase(sap[101]["time"][0]))
-    assert abs(first - 0.5015) < 2e-4, "the first cadence of sector 101 is at BTJD 4101.112, phase 0.5015, after the egress marker at 0.5"
-    assert abs(min(patch.get_x() for patch in bars) - first) < 1e-4, "the bar of sector 101 starts at its first cadence, not under the egress marker at 0.500"
+    assert abs(first - 0.7828) < 2e-4, "the first cadence of sector 101 is at BTJD 4101.112, phase 0.7828, after the egress marker at 0.781"
+    assert abs(min(patch.get_x() for patch in bars) - first) < 1e-4, "the bar of sector 101 starts at its first cadence, not under the egress marker at 0.781"
     last = float(_phase(sap[101]["time"][-1]))
     assert abs(max(patch.get_x() + patch.get_width() for patch in bars) - last) < 1e-4
     plt.close(fig)
 
 
 def test_segments_split_where_the_cadences_leave_a_gap_longer_than_the_step_and_keep_a_single_cadence_as_a_point():
-    times = figure.SHALLOW_ANCHOR + figure.P13 * np.array([0.1000, 0.1005, 0.1010, 0.3000, 0.3003, 0.8])
+    times = figure.DEEP_ANCHOR + figure.P13 * np.array([0.1000, 0.1005, 0.1010, 0.3000, 0.3003, 0.8])
     found = figure.segments(times)
     assert [(round(a, 4), round(b, 4)) for a, b in found] == [(0.1, 0.101), (0.3, 0.3003), (0.8, 0.8)]
     assert figure.segments(np.array([])) == []
@@ -448,7 +450,7 @@ def test_b_is_in_front_at_the_shallow_eclipse_and_a_at_the_deep_one_in_dr4s_orbi
     level = (row["semi_amplitude_primary"] + row["semi_amplitude_secondary"]) * row["eccentricity"] * np.cos(np.radians(row["arg_periastron"]))
     offset = first - second - level
     crossings = np.flatnonzero(np.diff(np.sign(offset)) != 0)
-    for eclipse, falls, days in ((0.0, True, 1.75), (float(figure.phase_68(figure.DEEP_ANCHOR)), False, -0.09)):
+    for eclipse, falls, days in ((float(figure.phase_68(figure.SHALLOW_ANCHOR)), True, 1.75), (0.0, False, -0.09)):
         away = (phases[crossings] - eclipse + 0.5) % 1 - 0.5
         nearest = crossings[np.argmin(np.abs(away))]
         assert (offset[nearest + 1] < offset[nearest]) == falls, eclipse
@@ -456,16 +458,17 @@ def test_b_is_in_front_at_the_shallow_eclipse_and_a_at_the_deep_one_in_dr4s_orbi
 
 
 def test_panel_a_names_the_two_cycles_of_68_95_d_and_its_axis_says_where_phase_0_is(monkeypatch, tmp_path):
-    """A cycle is a deep eclipse and the shallow one after it: cycle 1 ends at the shallow eclipse of phase 0 and holds the eclipses that 137.90 d also gives; cycle 2 holds the others, in dashed orange."""
+    """A cycle is a deep eclipse and the shallow one after it: cycle 1 starts at the deep eclipse of phase 0 and holds the eclipses that 137.90 d also gives; cycle 2, the right half, holds the others, in dashed orange."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import to_rgb
 
     fig, ax = _panel_a(monkeypatch, tmp_path)
-    assert ax.get_xlabel() == "phase over two cycles of the 68.95 d orbit (0 = shallow eclipse of cycle 1)"
+    assert ax.get_xlabel() == "phase over two cycles of the 68.95 d orbit (0 = deep eclipse of cycle 1)"
     found = {text.get_text().replace("\n", " "): (round(text.get_position()[0], 3), to_rgb(text.get_color()) == to_rgb(figure.ORANGE)) for text in ax.texts if text.get_text().startswith("cycle ")}
-    deep = round(figure.DEEP_PHASE, 3)
-    assert found == {"cycle 1 shallow": (0.0, False), "cycle 1 deep": (deep, False), "cycle 2 shallow": (0.5, True), "cycle 2 deep": (round((deep + 0.5) % 1.0, 3), True)}
-    assert (figure.DEEP_PHASE - 0.5) % 1.0 < 0.5 and (figure.DEEP_PHASE + 0.5) % 1.0 < 0.5, "each deep eclipse comes before the shallow eclipse of its cycle: cycle 1 over 0.5 to 1, cycle 2 over 0 to 0.5"
+    shallow = round(figure.SHALLOW_PHASE, 3)
+    assert found == {"cycle 1 deep": (0.0, False), "cycle 1 shallow": (shallow, False), "cycle 2 deep": (0.5, True), "cycle 2 shallow": (round(shallow + 0.5, 3), True)}
+    assert all((x >= 0.5) == only for x, only in found.values()), "cycle 1 is the left half and cycle 2 the right half"
+    assert abs(shallow - 0.281) < 1e-3
     plt.close(fig)
 
 
@@ -474,4 +477,17 @@ def test_the_axis_of_panel_c_counts_days_from_a_cycle_2_eclipse(tmp_path):
 
     fig, ax, _, _, _ = _panel_c(tmp_path, np.zeros(100))
     assert ax.get_xlabel() == "days from a cycle-2 eclipse"
+    plt.close(fig)
+
+
+def test_panel_d_counts_phase_from_the_deep_eclipse_and_draws_each_eclipse_in_its_colour():
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import to_rgb
+
+    fig, ax = plt.subplots()
+    figure.velocities(ax, *dr4_rows())
+    assert ax.get_xlabel() == "phase of the 68.95 d orbit (0 = deep eclipse; blue line = shallow eclipse)"
+    lines = {round(float(line.get_xdata()[0]), 3): to_rgb(line.get_color()) for line in ax.lines if len(line.get_xdata()) == 2 and line.get_xdata()[0] == line.get_xdata()[1]}
+    shallow = round(float(figure.phase_68(figure.SHALLOW_ANCHOR)), 3)
+    assert lines == {0.0: to_rgb(figure.COLOURS["deep"]), shallow: to_rgb(figure.COLOURS["shallow"])} and abs(shallow - 0.562) < 1e-3
     plt.close(fig)

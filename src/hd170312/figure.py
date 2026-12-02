@@ -96,13 +96,13 @@ def baseline_slope_of(hours, relative, beyond=11.0, within=30.0):
 
 
 def phase(t):
-    """The phase of the 137.90 d orbit (DELTA_T / 13) of a time in BTJD, 0 at the shallow eclipse, in 0 to 1."""
-    return ((np.asarray(t) - SHALLOW_ANCHOR) / P13) % 1.0
+    """The phase of the 137.90 d orbit (DELTA_T / 13) of a time in BTJD, 0 at the deep eclipse, in 0 to 1."""
+    return ((np.asarray(t) - DEEP_ANCHOR) / P13) % 1.0
 
 
-DEEP_PHASE = float(phase(DEEP_ANCHOR))
-# The four lines of panel (a): (phase, kind, only 68.95 d predicts it): cycle 1, the eclipses that both periods predict, and cycle 2, half an orbit of 137.90 d away, those that only 68.95 d predicts. A cycle of 68.95 d is a deep eclipse and the shallow one after it, and cycle 1 ends at phase 0.
-LINES = [(0.0, "shallow", False), (DEEP_PHASE, "deep", False), (0.5, "shallow", True), ((DEEP_PHASE + 0.5) % 1.0, "deep", True)]
+SHALLOW_PHASE = float(phase(SHALLOW_ANCHOR))
+# The four lines of panel (a): (phase, kind, only 68.95 d predicts it): cycle 1, the eclipses that both periods predict, and cycle 2, half an orbit of 137.90 d away, those that only 68.95 d predicts. A cycle of 68.95 d is a deep eclipse and the shallow one after it, and cycle 1 starts at phase 0.
+LINES = [(0.0, "deep", False), (SHALLOW_PHASE, "shallow", False), (0.5, "deep", True), ((SHALLOW_PHASE + 0.5) % 1.0, "shallow", True)]
 ROWS = [*SECTORS, 114]
 YEARS = {13: 2019, 39: 2021, 66: 2023, 93: 2025, 94: 2025, 100: 2026, 101: 2026, 102: 2026, 103: 2026}
 
@@ -113,7 +113,7 @@ def row_y(sector):
 
 
 def marker_phase(t):
-    """The phase of a time for a marker: 0 to 1, a phase just under 1 (the eclipse of sector 103, a moment before the anchor) drawn at 0 and not at 1."""
+    """The phase of a time for a marker: 0 to 1, a phase just under 1 (a deep eclipse a moment before its epoch) drawn at 0 and not at 1."""
     value = float(phase(t))
     return value - 1.0 if value > 0.99 else value
 
@@ -191,7 +191,7 @@ def phase_diagram(ax, arrays, exposures, sn_arrays, gaia_times):
     ax.set_xlim(-0.02, 1.0)
     ax.set_ylim(-0.7, len(ROWS) + 4.9)
     ax.set_yticks([])
-    ax.set_xlabel("phase over two cycles of the 68.95 d orbit (0 = shallow eclipse of cycle 1)", fontsize=7)
+    ax.set_xlabel("phase over two cycles of the 68.95 d orbit (0 = deep eclipse of cycle 1)", fontsize=7)
     ax.tick_params(labelsize=6.5)
     for side in ("left", "right", "top"):
         ax.spines[side].set_visible(False)
@@ -235,14 +235,14 @@ def eclipses(ax):
 
 
 def phase_68(t):
-    """The phase of the 68.95 d orbit (DELTA_T / 26) of a time in BTJD, 0 at the shallow eclipse, in 0 to 1."""
-    return ((np.asarray(t) - SHALLOW_ANCHOR) / P26) % 1.0
+    """The phase of the 68.95 d orbit (DELTA_T / 26) of a time in BTJD, 0 at the deep eclipse, in 0 to 1."""
+    return ((np.asarray(t) - DEEP_ANCHOR) / P26) % 1.0
 
 
 def dr4_curves(orbits, points=400):
     """(phases of 68.95 d, velocity of DR4's primary, of its secondary) of DR4's SB2 orbit over one cycle near DR4's reference epoch J2017.5, from which its t_periastron is counted."""
     row = orbits["SB2"]
-    start = SHALLOW_ANCHOR - np.round((SHALLOW_ANCHOR - dr4.REFERENCE_EPOCH) / P26) * P26
+    start = DEEP_ANCHOR - np.round((DEEP_ANCHOR - dr4.REFERENCE_EPOCH) / P26) * P26
     phases = np.linspace(0, 1, points)
     first, second = dr4.velocities(start + phases * P26, row["period"], row["center_of_mass_velocity"], row["semi_amplitude_primary"], row["semi_amplitude_secondary"], row["eccentricity"],
                                    np.radians(row["arg_periastron"]), dr4.REFERENCE_EPOCH + row["t_periastron"])
@@ -254,7 +254,7 @@ def velocities(ax, orbits, epochs):
     v1, e1, v2, e2 = dr4.swapped(epochs)
     folded = phase_68(epochs["t"])
     phases, first, second = dr4_curves(orbits)
-    for x, kind in ((0.0, "shallow"), (float(phase_68(DEEP_ANCHOR)), "deep")):
+    for x, kind in ((0.0, "deep"), (float(phase_68(SHALLOW_ANCHOR)), "shallow")):
         ax.axvline(x, color=COLOURS[kind], lw=1.0, zorder=1)
     ax.plot(phases, first, "-", color=GAIA, lw=1.1, zorder=2, label="DR4 orbit, A (primary)")
     ax.plot(phases, second, "--", color=GAIA_OTHER, lw=1.1, zorder=2, label="DR4 orbit, B")
@@ -262,7 +262,7 @@ def velocities(ax, orbits, epochs):
     ax.errorbar(folded, v2, e2, fmt="s", ms=3, mfc="white", color=GAIA_OTHER, elinewidth=0.7, zorder=3, label="DR4 velocities, B")
     ax.set_xlim(-0.02, 1.0)
     ax.set_ylim(-75, 75)
-    ax.set_xlabel("phase of the 68.95 d orbit (0 = shallow eclipse; red line = deep eclipse)", fontsize=7.5)
+    ax.set_xlabel("phase of the 68.95 d orbit (0 = deep eclipse; blue line = shallow eclipse)", fontsize=7.5)
     ax.set_ylabel("radial velocity (km/s)", fontsize=7.5)
     ax.legend(fontsize=6, frameon=False, ncol=4, loc="upper center", handlelength=1.4, columnspacing=0.9)
 
