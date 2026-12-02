@@ -29,12 +29,12 @@ def test_the_bound_is_the_square_root_of_the_depth_over_the_brightness_of_the_ce
 
 def test_the_table_has_each_kind_each_radius_with_and_without_limb_darkening_and_the_conservative_case_is_the_smallest(windows):
     table = radius.table(fit_events(loader=windows))
-    assert len(table["cases"]) == 12 and {case["kind"] for case in table["cases"]} == {"shallow", "deep"}
-    assert {case["radius_of_a"] for case in table["cases"]} == {3.46, 2.64, 2.27}
+    assert len(table["cases"]) == 8 and {case["kind"] for case in table["cases"]} == {"shallow", "deep"}
+    assert {case["radius_of_a"] for case in table["cases"]} == {3.46, 2.64}
     for case in table["cases"]:
         assert case["radius_of_b"] > 0 and case["limb_darkening"] in (True, False)
     smallest = min(table["cases"], key=lambda case: case["radius_of_b"])
-    assert smallest["kind"] == "shallow" and smallest["radius_of_a"] == 2.27 and smallest["limb_darkening"] is True
-    assert table["conservative"]["radius_of_b"] == smallest["radius_of_b"] == pytest.approx(0.62, abs=0.01)
+    assert smallest["kind"] == "shallow" and smallest["radius_of_a"] == 2.64 and smallest["limb_darkening"] is True
+    assert table["conservative"]["radius_of_b"] == smallest["radius_of_b"] == pytest.approx(0.72, abs=0.01)
     shallow = next(case for case in table["cases"] if case["kind"] == "shallow")["depth"]
     assert shallow == pytest.approx(0.0850, abs=1e-3), "the shallower of the two shallow eclipses"

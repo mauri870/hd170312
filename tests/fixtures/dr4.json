@@ -1,0 +1,374 @@
+{
+ "nss_two_body_orbit": [
+  {
+   "solution_type": "SB2",
+   "period": 68.95050548819549,
+   "period_error": 0.03434940055012703,
+   "eccentricity": 0.16151418769126963,
+   "eccentricity_error": 0.027572277933359146,
+   "semi_amplitude_primary": 26.548701651067617,
+   "semi_amplitude_primary_error": 1.0568398237228394,
+   "semi_amplitude_secondary": 41.08302640239367,
+   "semi_amplitude_secondary_error": 1.0706970691680908,
+   "center_of_mass_velocity": -13.125600391367044,
+   "arg_periastron": 209.92419066409008,
+   "t_periastron": 13.791605768967067,
+   "gof": 47.39357376098633
+  },
+  {
+   "solution_type": "Orbital",
+   "period": 68.98972249353784,
+   "period_error": 0.041895050555467606,
+   "eccentricity": 0.20598503352297842,
+   "eccentricity_error": 0.06631966680288315,
+   "inclination": 91.88883358090632,
+   "inclination_error": 1.4222699403762817
+  }
+ ],
+ "rvs_epoch_parameters_double": [
+  {
+   "obs_time_rv": 1782.5985558065674,
+   "is_reordered": true,
+   "radial_velocity_primary": 27.305444717407227,
+   "radial_velocity_primary_error": 0.9349563717842102,
+   "radial_velocity_secondary": -55.326454162597656,
+   "radial_velocity_secondary_error": 0.8384235501289368
+  },
+  {
+   "obs_time_rv": 1847.9614598264363,
+   "is_reordered": false,
+   "radial_velocity_primary": -32.318626403808594,
+   "radial_velocity_primary_error": 1.301989197731018,
+   "radial_velocity_secondary": 31.81916046142578,
+   "radial_velocity_secondary_error": 1.1327074766159058
+  },
+  {
+   "obs_time_rv": 2000.643520364552,
+   "is_reordered": true,
+   "radial_velocity_primary": 3.877218246459961,
+   "radial_velocity_primary_error": 1.456939697265625,
+   "radial_velocity_secondary": -15.596760749816895,
+   "radial_velocity_secondary_error": 1.1906838417053223
+  },
+  {
+   "obs_time_rv": 2063.1361961223593,
+   "is_reordered": false,
+   "radial_velocity_primary": -45.41864776611328,
+   "radial_velocity_primary_error": 3.1987860202789307,
+   "radial_velocity_secondary": 24.260793685913086,
+   "radial_velocity_secondary_error": 2.804171562194824
+  },
+  {
+   "obs_time_rv": 2119.189162094995,
+   "is_reordered": true,
+   "radial_velocity_primary": 20.291791915893555,
+   "radial_velocity_primary_error": 1.3124380111694336,
+   "radial_velocity_secondary": -27.441064834594727,
+   "radial_velocity_secondary_error": 1.0885101556777954
+  },
+  {
+   "obs_time_rv": 2380.194563420595,
+   "is_reordered": true,
+   "radial_velocity_primary": -32.51151657104492,
+   "radial_velocity_primary_error": 1.4642857313156128,
+   "radial_velocity_secondary": -3.2835261821746826,
+   "radial_velocity_secondary_error": 1.0504062175750732
+  },
+  {
+   "obs_time_rv": 2394.025939144756,
+   "is_reordered": true,
+   "radial_velocity_primary": 15.386192321777344,
+   "radial_velocity_primary_error": 1.2189440727233887,
+   "radial_velocity_secondary": -25.960527420043945,
+   "radial_velocity_secondary_error": 0.9830191731452942
+  },
+  {
+   "obs_time_rv": 2394.2020931910006,
+   "is_reordered": true,
+   "radial_velocity_primary": 19.779983520507812,
+   "radial_velocity_primary_error": 1.324364185333252,
+   "radial_velocity_secondary": -23.970041275024414,
+   "radial_velocity_secondary_error": 1.0826166868209839
+  },
+  {
+   "obs_time_rv": 2539.100431995541,
+   "is_reordered": false,
+   "radial_velocity_primary": -43.24876022338867,
+   "radial_velocity_primary_error": 1.0285478830337524,
+   "radial_velocity_secondary": 29.825698852539062,
+   "radial_velocity_secondary_error": 0.9113655090332031
+  },
+  {
+   "obs_time_rv": 2543.102814651512,
+   "is_reordered": false,
+   "radial_velocity_primary": -43.0427360534668,
+   "radial_velocity_primary_error": 1.0837507247924805,
+   "radial_velocity_secondary": 29.23044776916504,
+   "radial_velocity_secondary_error": 0.9572442770004272
+  },
+  {
+   "obs_time_rv": 2543.1768200123115,
+   "is_reordered": true,
+   "radial_velocity_primary": 27.02327537536621,
+   "radial_velocity_primary_error": 1.500469446182251,
+   "radial_velocity_secondary": -51.37792205810547,
+   "radial_velocity_secondary_error": 1.34474515914917
+  },
+  {
+   "obs_time_rv": 2589.036384688859,
+   "is_reordered": true,
+   "radial_velocity_primary": -26.24353790283203,
+   "radial_velocity_primary_error": 1.5831938982009888,
+   "radial_velocity_secondary": -7.2343363761901855,
+   "radial_velocity_secondary_error": 1.1637351512908936
+  },
+  {
+   "obs_time_rv": 2604.597018453256,
+   "is_reordered": false,
+   "radial_velocity_primary": -30.859067916870117,
+   "radial_velocity_primary_error": 1.354758858680725,
+   "radial_velocity_secondary": 25.993192672729492,
+   "radial_velocity_secondary_error": 1.1492658853530884
+  },
+  {
+   "obs_time_rv": 2604.6710278812848,
+   "is_reordered": false,
+   "radial_velocity_primary": -31.909242630004883,
+   "radial_velocity_primary_error": 1.272257924079895,
+   "radial_velocity_secondary": 25.529626846313477,
+   "radial_velocity_secondary_error": 1.0776243209838867
+  },
+  {
+   "obs_time_rv": 2641.065939334006,
+   "is_reordered": false,
+   "radial_velocity_primary": 8.316768646240234,
+   "radial_velocity_primary_error": 1.3242084980010986,
+   "radial_velocity_secondary": -51.128353118896484,
+   "radial_velocity_secondary_error": 1.1484880447387695
+  },
+  {
+   "obs_time_rv": 2675.3021288897758,
+   "is_reordered": true,
+   "radial_velocity_primary": 25.90488624572754,
+   "radial_velocity_primary_error": 0.9993613958358765,
+   "radial_velocity_secondary": -43.35126495361328,
+   "radial_velocity_secondary_error": 0.8839113712310791
+  },
+  {
+   "obs_time_rv": 2675.3761407388956,
+   "is_reordered": false,
+   "radial_velocity_primary": -38.17179489135742,
+   "radial_velocity_primary_error": 1.1817126274108887,
+   "radial_velocity_secondary": 26.61709976196289,
+   "radial_velocity_secondary_error": 1.026396632194519
+  },
+  {
+   "obs_time_rv": 2777.8822063512594,
+   "is_reordered": false,
+   "radial_velocity_primary": -3.716496467590332,
+   "radial_velocity_primary_error": 1.789842963218689,
+   "radial_velocity_secondary": -57.54249572753906,
+   "radial_velocity_secondary_error": 1.5121041536331177
+  },
+  {
+   "obs_time_rv": 2851.759822963819,
+   "is_reordered": true,
+   "radial_velocity_primary": -46.633201599121094,
+   "radial_velocity_primary_error": 1.3322324752807617,
+   "radial_velocity_secondary": 10.609970092773438,
+   "radial_velocity_secondary_error": 1.1178748607635498
+  },
+  {
+   "obs_time_rv": 2916.018940683017,
+   "is_reordered": false,
+   "radial_velocity_primary": 4.202273845672607,
+   "radial_velocity_primary_error": 1.0734715461730957,
+   "radial_velocity_secondary": -54.79484939575195,
+   "radial_velocity_secondary_error": 0.9448967576026917
+  },
+  {
+   "obs_time_rv": 2916.1950977481733,
+   "is_reordered": false,
+   "radial_velocity_primary": 5.594111919403076,
+   "radial_velocity_primary_error": 1.0760868787765503,
+   "radial_velocity_secondary": -54.26102828979492,
+   "radial_velocity_secondary_error": 0.9297334551811218
+  },
+  {
+   "obs_time_rv": 2916.4452595345792,
+   "is_reordered": false,
+   "radial_velocity_primary": 7.478054523468018,
+   "radial_velocity_primary_error": 1.0895581245422363,
+   "radial_velocity_secondary": -52.028465270996094,
+   "radial_velocity_secondary_error": 0.9410596489906311
+  },
+  {
+   "obs_time_rv": 2916.6954207843414,
+   "is_reordered": false,
+   "radial_velocity_primary": -1.0644843578338623,
+   "radial_velocity_primary_error": 1.7718944549560547,
+   "radial_velocity_secondary": -58.104225158691406,
+   "radial_velocity_secondary_error": 1.541432499885559
+  },
+  {
+   "obs_time_rv": 2918.1963738056834,
+   "is_reordered": true,
+   "radial_velocity_primary": -44.5098762512207,
+   "radial_velocity_primary_error": 1.1608407497406006,
+   "radial_velocity_secondary": 18.31426239013672,
+   "radial_velocity_secondary_error": 1.0005815029144287
+  },
+  {
+   "obs_time_rv": 2918.696697059792,
+   "is_reordered": true,
+   "radial_velocity_primary": -46.72365188598633,
+   "radial_velocity_primary_error": 1.1986771821975708,
+   "radial_velocity_secondary": 12.594429016113281,
+   "radial_velocity_secondary_error": 1.0203334093093872
+  },
+  {
+   "obs_time_rv": 2918.7707051182283,
+   "is_reordered": false,
+   "radial_velocity_primary": 4.789928436279297,
+   "radial_velocity_primary_error": 1.1440118551254272,
+   "radial_velocity_secondary": -54.95615005493164,
+   "radial_velocity_secondary_error": 0.9848072528839111
+  },
+  {
+   "obs_time_rv": 3057.0992376090635,
+   "is_reordered": true,
+   "radial_velocity_primary": -45.58106231689453,
+   "radial_velocity_primary_error": 1.2737497091293335,
+   "radial_velocity_secondary": 12.094651222229004,
+   "radial_velocity_secondary_error": 1.0844358205795288
+  },
+  {
+   "obs_time_rv": 3057.1732482218326,
+   "is_reordered": false,
+   "radial_velocity_primary": 3.1594080924987793,
+   "radial_velocity_primary_error": 1.0814666748046875,
+   "radial_velocity_secondary": -54.001617431640625,
+   "radial_velocity_secondary_error": 0.9297878742218018
+  },
+  {
+   "obs_time_rv": 3135.1745482878823,
+   "is_reordered": true,
+   "radial_velocity_primary": -37.57587814331055,
+   "radial_velocity_primary_error": 1.5063085556030273,
+   "radial_velocity_secondary": -0.28053605556488037,
+   "radial_velocity_secondary_error": 1.1375970840454102
+  },
+  {
+   "obs_time_rv": 3230.372041427082,
+   "is_reordered": true,
+   "radial_velocity_primary": 27.0999755859375,
+   "radial_velocity_primary_error": 0.8668044805526733,
+   "radial_velocity_secondary": -54.293121337890625,
+   "radial_velocity_secondary_error": 0.8086282014846802
+  },
+  {
+   "obs_time_rv": 3291.2315161444076,
+   "is_reordered": false,
+   "radial_velocity_primary": -24.0018367767334,
+   "radial_velocity_primary_error": 1.493638277053833,
+   "radial_velocity_secondary": 22.714963912963867,
+   "radial_velocity_secondary_error": 1.196469783782959
+  },
+  {
+   "obs_time_rv": 3291.305523368457,
+   "is_reordered": true,
+   "radial_velocity_primary": 18.691272735595703,
+   "radial_velocity_primary_error": 1.2303388118743896,
+   "radial_velocity_secondary": -28.42894172668457,
+   "radial_velocity_secondary_error": 1.0157060623168945
+  },
+  {
+   "obs_time_rv": 3295.9844082030295,
+   "is_reordered": false,
+   "radial_velocity_primary": -32.89642333984375,
+   "radial_velocity_primary_error": 1.134558916091919,
+   "radial_velocity_secondary": 30.936735153198242,
+   "radial_velocity_secondary_error": 0.9780910611152649
+  },
+  {
+   "obs_time_rv": 3296.0584163102535,
+   "is_reordered": true,
+   "radial_velocity_primary": 26.982547760009766,
+   "radial_velocity_primary_error": 0.9799408316612244,
+   "radial_velocity_secondary": -43.855857849121094,
+   "radial_velocity_secondary_error": 0.8660854697227478
+  },
+  {
+   "obs_time_rv": 3339.5041891772057,
+   "is_reordered": true,
+   "radial_velocity_primary": -42.344505310058594,
+   "radial_velocity_primary_error": 1.4763352870941162,
+   "radial_velocity_secondary": 3.4199702739715576,
+   "radial_velocity_secondary_error": 1.1730334758758545
+  },
+  {
+   "obs_time_rv": 3394.1633474055075,
+   "is_reordered": false,
+   "radial_velocity_primary": 1.5124918222427368,
+   "radial_velocity_primary_error": 1.2093268632888794,
+   "radial_velocity_secondary": -53.73060989379883,
+   "radial_velocity_secondary_error": 1.0354423522949219
+  },
+  {
+   "obs_time_rv": 3441.650700071956,
+   "is_reordered": true,
+   "radial_velocity_primary": 27.691219329833984,
+   "radial_velocity_primary_error": 0.8751503229141235,
+   "radial_velocity_secondary": -51.894493103027344,
+   "radial_velocity_secondary_error": 0.7876662611961365
+  },
+  {
+   "obs_time_rv": 3441.7247092413127,
+   "is_reordered": false,
+   "radial_velocity_primary": -46.312870025634766,
+   "radial_velocity_primary_error": 0.9302917122840881,
+   "radial_velocity_secondary": 27.977577209472656,
+   "radial_velocity_secondary_error": 0.820483922958374
+  },
+  {
+   "obs_time_rv": 3581.1634823616755,
+   "is_reordered": true,
+   "radial_velocity_primary": 22.716882705688477,
+   "radial_velocity_primary_error": 1.0268133878707886,
+   "radial_velocity_secondary": -47.63026809692383,
+   "radial_velocity_secondary_error": 0.9144357442855835
+  },
+  {
+   "obs_time_rv": 3581.237484155754,
+   "is_reordered": true,
+   "radial_velocity_primary": 24.110803604125977,
+   "radial_velocity_primary_error": 0.9469167590141296,
+   "radial_velocity_secondary": -46.37398910522461,
+   "radial_velocity_secondary_error": 0.8377574682235718
+  },
+  {
+   "obs_time_rv": 3637.9955751354273,
+   "is_reordered": false,
+   "radial_velocity_primary": -26.06334114074707,
+   "radial_velocity_primary_error": 1.3614686727523804,
+   "radial_velocity_secondary": 28.41529083251953,
+   "radial_velocity_secondary_error": 1.1450074911117554
+  },
+  {
+   "obs_time_rv": 3638.0695811931,
+   "is_reordered": false,
+   "radial_velocity_primary": -29.351484298706055,
+   "radial_velocity_primary_error": 1.914384126663208,
+   "radial_velocity_secondary": 28.55668067932129,
+   "radial_velocity_secondary_error": 1.6199512481689453
+  },
+  {
+   "obs_time_rv": 3638.3197435748,
+   "is_reordered": false,
+   "radial_velocity_primary": -33.88996887207031,
+   "radial_velocity_primary_error": 1.2116625308990479,
+   "radial_velocity_secondary": 24.32356834411621,
+   "radial_velocity_secondary_error": 1.0279970169067383
+  }
+ ]
+}

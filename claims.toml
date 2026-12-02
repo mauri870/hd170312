@@ -1,4 +1,58 @@
 [[claim]]
+id = 'dr4-sb2-period'
+question = 'What period does Gaia DR4 give?'
+statement = "Gaia DR4's double-lined orbit has a period of 68.9505 days"
+command = 'dr4'
+path = ['orbits', 'SB2', 'period']
+expected = 68.9505
+tolerance = 5e-05
+
+[[claim]]
+id = 'dr4-astrometric-period'
+question = 'What period does Gaia DR4 give?'
+statement = "Gaia DR4's astrometric orbit, which uses no velocity, has a period of 68.990 days"
+command = 'dr4'
+path = ['orbits', 'Orbital', 'period']
+expected = 68.99
+tolerance = 0.0005
+
+[[claim]]
+id = 'dr4-refit-68-95'
+question = 'What period does Gaia DR4 give?'
+statement = "A refit of DR4's 43 double-lined epochs at 68.95 days, with the reordered transits swapped, gives a chi-square of 1,920 for 80 degrees of freedom"
+command = 'dr4'
+path = ['at_68_95', 'chi2']
+expected = 1920
+tolerance = 0.5
+
+[[claim]]
+id = 'dr4-refit-137-90'
+question = 'What period does Gaia DR4 give?'
+statement = "The same refit at 137.90 days, with the order of each transit free, gives a chi-square of 6,251"
+command = 'dr4'
+path = ['at_137_90', 'chi2']
+expected = 6251
+tolerance = 0.5
+
+[[claim]]
+id = 'dr4-odd-cycles'
+question = 'What period does Gaia DR4 give?'
+statement = "The odd cycles of 68.95 days, fitted alone, give an eccentricity of 0.19"
+command = 'dr4'
+path = ['odd', 'e']
+expected = 0.19
+tolerance = 0.005
+
+[[claim]]
+id = 'dr4-even-cycles'
+question = 'What period does Gaia DR4 give?'
+statement = "The even cycles of 68.95 days, fitted alone, give an eccentricity of 0.17"
+command = 'dr4'
+path = ['even', 'e']
+expected = 0.17
+tolerance = 0.005
+
+[[claim]]
 id = 'S39-time'
 question = 'When did the eclipses happen, and how deep were they?'
 statement = "The sector 39 eclipse is centred at BTJD 2377.1543"
@@ -93,19 +147,19 @@ tolerance = 0
 
 [[claim]]
 id = 'forecast-time'
-question = 'When is the next deciding eclipse?'
-statement = "If the period is 68.95 days, the next deciding eclipse is centred at BTJD 4475.8152"
+question = 'When is the next eclipse that tests the ephemeris?'
+statement = "The deep eclipse of TESS sector 114 is centred at BTJD 4475.8152"
 command = 'forecast'
-path = ['deciding', 'time']
+path = ['march_2027', 'time']
 expected = 4475.8152
 tolerance = 5e-05
 
 [[claim]]
 id = 'forecast-date'
-question = 'When is the next deciding eclipse?'
+question = 'When is the next eclipse that tests the ephemeris?'
 statement = "That eclipse falls on 2027-03-11"
 command = 'forecast'
-path = ['deciding', 'date']
+path = ['march_2027', 'date']
 expected = '2027-03-11'
 kind = 'equals'
 
@@ -126,15 +180,6 @@ command = 'forecast'
 path = ['eccentricity', '13', 'e_cos_omega_at_least']
 expected = 0.344
 tolerance = 0.002
-
-[[claim]]
-id = 'ground-eclipse-date'
-question = 'When is the next deciding eclipse?'
-statement = "Before TESS sector 114, the one eclipse that only 68.95 days predicts is a shallow eclipse on 2026 December 2"
-command = 'forecast'
-path = ['only_68_95_before_sector_114', 0, 'date']
-expected = '2026-12-02'
-kind = 'equals'
 
 [[claim]]
 id = 'asas-pooled-amplitude'
@@ -386,10 +431,10 @@ tolerance = 1.0
 [[claim]]
 id = 'companion-radius-lower-bound'
 question = 'Is the companion a star?'
-statement = "Whichever eclipse is B in front of A, B has a radius of at least 0.62 solar radii (the shallow eclipse, with the smallest radius of A from the two-star fits and limb darkening)"
+statement = "Whichever eclipse is B in front of A, B has a radius of at least 0.72 solar radii (the shallow eclipse, with the radius of A from the two-star fit at 68.95 days and limb darkening)"
 command = 'radius'
 path = ['conservative', 'radius_of_b']
-expected = 0.62
+expected = 0.72
 tolerance = 0.005
 
 [[claim]]

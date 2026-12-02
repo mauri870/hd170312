@@ -14,9 +14,10 @@ SEARCH_HINT = "the box search needs transitgpu: uv sync --locked --group search"
 
 # The questions that the claims answer, in the order that `verify` prints them; the `question` of each claim is one of these.
 QUESTIONS = (
+    "What period does Gaia DR4 give?",
     "When did the eclipses happen, and how deep were they?",
     "Which orbital periods fit the eclipses?",
-    "When is the next deciding eclipse?",
+    "When is the next eclipse that tests the ephemeris?",
     "Did ASAS-3 see the star fainter at those times?",
     "Did ASAS-SN see the star fainter at those times?",
     "Did NEOWISE see an eclipse that only 68.95 days predicts?",

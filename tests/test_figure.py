@@ -1,5 +1,6 @@
 """The figure script on synthetic sectors and a synthetic ASAS-3 file."""
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -7,9 +8,15 @@ from synthetic_asas import synthetic_file
 from synthetic_asassn import synthetic_file as asassn_file
 from synthetic_neowise import EPOCH, target_file
 
-from hd170312 import figure, neowise
+from hd170312 import dr4, figure, neowise
 
 SPANS = {13: (1653.9, 1682.4), 39: (2361.8, 2389.7), 66: (3097.7, 3121.6), 93: (3830.3, 3855.1), 94: (3857.0, 3881.1), 100: (4074.3, 4099.0), 101: (4101.4, 4125.3), 102: (4127.5, 4151.4), 103: (4153.3, 4177.4)}
+
+
+def dr4_rows():
+    """The rows of Gaia DR4 that tests/fixtures/dr4.json holds."""
+    found = json.loads((Path(__file__).parent / "fixtures" / "dr4.json").read_text())
+    return dr4.read_orbits(found["nss_two_body_orbit"]), dr4.read_epochs(found["rvs_epoch_parameters_double"])
 
 
 def synthetic_sectors():
@@ -43,7 +50,7 @@ def synthetic_sap():
 def test_the_figure_is_drawn_and_panel_c_reports_the_nights_of_the_test(tmp_path, monkeypatch):
     monkeypatch.setattr(figure, "_SAP", synthetic_sap())
     out = tmp_path / "figure.png"
-    nights, amplitude, error = figure.make(out, synthetic_file(tmp_path / "asas.txt"), neowise_path=target_file(tmp_path / "neowise.csv"), asassn_path=asassn_file(tmp_path / "asassn.csv"))
+    nights, amplitude, error = figure.make(out, synthetic_file(tmp_path / "asas.txt"), neowise_path=target_file(tmp_path / "neowise.csv"), asassn_path=asassn_file(tmp_path / "asassn.csv"), dr4_rows=dr4_rows())
     assert out.stat().st_size > 50_000 and nights >= 6 and error > 0 and abs(amplitude - 1.0) < 0.5
     vector = out.with_suffix(".pdf")
     assert vector.exists() and vector.read_bytes()[:5] == b"%PDF-", "the figure is also written as a PDF beside the PNG, for the AAS"
@@ -193,7 +200,7 @@ def _panel_a(monkeypatch, tmp_path, arrays=None, sn_arrays=None):
     if sn_arrays is None:
         sn_arrays = _nights_of_the_test()
     fig, ax = plt.subplots(figsize=(6.5, 3.4))
-    figure.phase_diagram(ax, arrays, neowise.read_exposures(target_file(tmp_path / "neowise.csv")), sn_arrays)
+    figure.phase_diagram(ax, arrays, neowise.read_exposures(target_file(tmp_path / "neowise.csv")), sn_arrays, dr4_rows()[1]["t"])
     return fig, ax
 
 
@@ -210,7 +217,7 @@ def test_every_observed_eclipse_lies_on_a_solid_line_and_the_egress_and_the_2027
         assert abs(figure.marker_phase(event["time"]) - solid[event["kind"]]) < 0.01, event
     assert figure.marker_phase(figure.EVENTS[-1]["time"]) < 0.01 and figure.marker_phase(figure.EVENTS[-1]["time"]) > -0.01, "the eclipse of sector 103 is at phase 0, wrapped, not 1"
     assert abs(figure.marker_phase(figure.EGRESS["time"]) - dashed["shallow"]) < 0.01
-    assert abs(figure.marker_phase(figure.decisive_eclipse()) - dashed["deep"]) < 0.01 and abs(figure.decisive_eclipse() - 4475.815) < 0.01
+    assert abs(figure.marker_phase(figure.march_eclipse()) - dashed["deep"]) < 0.01 and abs(figure.march_eclipse() - 4475.815) < 0.01
 
 
 def test_the_bar_of_a_sector_covers_the_phases_of_its_cadences_in_dark_grey_for_good_ones_and_light_grey_for_flagged_ones(monkeypatch, tmp_path):
@@ -378,7 +385,7 @@ def test_the_asassn_row_is_above_the_asas_3_row_with_every_night_a_light_grey_ti
 def test_the_figure_is_drawn_with_the_asassn_file(tmp_path, monkeypatch):
     monkeypatch.setattr(figure, "_SAP", synthetic_sap())
     out = tmp_path / "figure.png"
-    figure.make(out, synthetic_file(tmp_path / "asas.txt"), neowise_path=target_file(tmp_path / "neowise.csv"), asassn_path=asassn_file(tmp_path / "asassn.csv"))
+    figure.make(out, synthetic_file(tmp_path / "asas.txt"), neowise_path=target_file(tmp_path / "neowise.csv"), asassn_path=asassn_file(tmp_path / "asassn.csv"), dr4_rows=dr4_rows())
     assert out.stat().st_size > 50_000
 
 
@@ -421,3 +428,14 @@ def test_the_legend_calls_the_egress_possible_and_flagged_and_the_2027_eclipse_p
     assert "possible egress, flagged data (68.95 d only)" in labels and "predicted eclipse, 2027 March 11" in labels
     assert not any(label in ("egress seen (68.95 d only)", "2027 March 11") for label in labels)
     plt.close(fig)
+
+
+def test_the_orbit_of_panel_d_passes_through_dr4_velocities_in_dr4_order_and_the_eclipses_fall_near_its_conjunctions():
+    orbits, epochs = dr4_rows()
+    v1, _, v2, _ = dr4.swapped(epochs)
+    phases, first, second = figure.dr4_curves(orbits, points=4000)
+    at = figure.phase_68(epochs["t"])
+    assert np.sqrt(np.mean((v1 - np.interp(at, phases, first)) ** 2)) < 8 and np.sqrt(np.mean((v2 - np.interp(at, phases, second)) ** 2)) < 8
+    for eclipse in (0.0, float(figure.phase_68(figure.DEEP_ANCHOR))):
+        near = np.abs(((phases - eclipse + 0.5) % 1) - 0.5) < 0.035
+        assert np.min(np.abs(first[near] - second[near])) < 4, "an eclipse is a conjunction: the two velocities cross there"

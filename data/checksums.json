@@ -7,6 +7,14 @@
   "sha256": "fd768d7d2dcb986241640b11044765881091cc53713a48cf651c0c3ce0b37d80",
   "bytes": 90960
  },
+ "dr4/NssTwoBodyOrbit_B022_001_001.parquet": {
+  "sha256": "1b720488ab34512fc58c195a08346a717d0dad611355efd02e645181bd110b88",
+  "bytes": 3873590
+ },
+ "dr4/RvsEpochParametersDouble_B022_001_001.parquet": {
+  "sha256": "f934a182c3e1f610f3a9d65f22873f8d859e509fef84db15b1a8d71f322174be",
+  "bytes": 218508
+ },
  "neowise/l1b_10arcsec.csv": {
   "sha256": "5fbeacd3c748b5ebdf6ed32e42af408f52062ec0f3fe278931214d26bd5de19e",
   "bytes": 25653

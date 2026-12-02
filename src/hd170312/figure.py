@@ -1,4 +1,4 @@
-"""Figure 1 of the Note: (a) the coverage of the nine sectors and the eclipses each period predicts; (b) the four eclipses aligned on their deepest point; (c) the ASAS-3 nights that only 68.95 d predicts."""
+"""Figure 1 of the Note: (a) the coverage of the nine sectors and of the other surveys, and the eclipses each period predicts; (b) the four eclipses aligned on their deepest point; (c) the ASAS-3 nights that only 68.95 d predicts; (d) Gaia DR4's velocities of both stars at 68.95 d with DR4's orbit."""
 import matplotlib
 
 matplotlib.use("Agg")
@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hd170312 import asassn, data, neowise, preregistered
+from hd170312 import asassn, data, dr4, neowise, preregistered
 from hd170312.asas import nightly_means, read_rows, stacked
 from hd170312.forecast import SECTOR_114
 
@@ -118,7 +118,7 @@ def marker_phase(t):
     return value - 1.0 if value > 0.99 else value
 
 
-def decisive_eclipse():
+def march_eclipse():
     """The deep eclipse in the window of sector 114 that only 68.95 d predicts, BTJD."""
     return next(t for t in epochs(P26, DEEP_ANCHOR, low=4400, high=4600) if SECTOR_114[0] <= t <= SECTOR_114[1])
 
@@ -134,13 +134,15 @@ def segments(times, step=PHASE_STEP):
 
 
 NEOWISE_GREY = "0.35"
+GAIA = "#1b7837"  # Gaia DR4: its row of panel (a) and the primary of DR4's orbit in panel (d)
+GAIA_OTHER = "#762a83"  # the secondary in panel (d)
 SN_GREY = "0.72"  # the ASAS-SN nights, lighter than the ASAS-3 ones
 
 
-def phase_diagram(ax, arrays, exposures, sn_arrays):
+def phase_diagram(ax, arrays, exposures, sn_arrays, gaia_times):
     """Panel (a): one row for each sector with the phases of the 137.90 d orbit that its cadences cover (dark grey QUALITY 0, light grey the cadences flagged for scattered light; sector 114 planned, hatched), the lines of the eclipses that both
     periods predict and of those that only 68.95 d predicts, the four observed eclipses, the egress of sector 101 and the eclipse of 2027 March 11, above sector 13 a row of the NEOWISE visits (`exposures`, as neowise.read_exposures gives them) at their phase, the visit
-    with the eclipse that only 68.95 d predicts in orange, above it a row of the ASAS-3 nights (`arrays`, as asas.stacked gives them) at their phase, the nights of the pre-registered test in orange and taller, and above that a row of the ASAS-SN nights (`sn_arrays`) in light grey, each night in a window of the same test as a hollow orange rectangle the width of its window, centred on its epoch."""
+    with the eclipse that only 68.95 d predicts in orange, above it a row of the ASAS-3 nights (`arrays`, as asas.stacked gives them) at their phase, the nights of the pre-registered test in orange and taller, above that a row of the ASAS-SN nights (`sn_arrays`) in light grey, each night in a window of the same test as a hollow orange rectangle the width of its window, centred on its epoch, and at the top a row of the times (`gaia_times`, BTJD) of Gaia DR4's double-lined velocities."""
     for sector in ROWS:
         y = row_y(sector)
         if sector == 114:
@@ -175,16 +177,19 @@ def phase_diagram(ax, arrays, exposures, sn_arrays):
         epoch = centre + np.round((night - centre) / preregistered.P26) * preregistered.P26
         ax.add_patch(plt.Rectangle((phase(epoch) - duration / P13 / 2, sn_row - 0.42), duration / P13, 0.84, fill=False, ec=ORANGE, lw=0.6, zorder=3))  # the window of the test: half a duration each side of the epoch
     ax.text(-0.012, sn_row, "ASAS-SN (2014–26)", ha="right", va="center", fontsize=6.5)
+    gaia_row = sn_row + 1
+    ax.vlines(phase(gaia_times), gaia_row - 0.4, gaia_row + 0.4, color=GAIA, lw=0.9, zorder=3)
+    ax.text(-0.012, gaia_row, "Gaia DR4 RVS (2014–19)", ha="right", va="center", fontsize=6.5)
     for x, kind, only in LINES:
         colour = ORANGE if only else COLOURS[kind]
-        ax.plot([x, x], [-0.55, len(ROWS) + 2.6], color=colour, lw=1.4 if only else 1.0, ls=(0, (3, 1.5)) if only else "-", zorder=1)  # the line stops under its label
-        ax.text(x, len(ROWS) + 2.75, ("68.95 d only\n" if only else "both periods\n") + kind, ha="center", va="bottom", fontsize=6, color=colour)
+        ax.plot([x, x], [-0.55, len(ROWS) + 3.6], color=colour, lw=1.4 if only else 1.0, ls=(0, (3, 1.5)) if only else "-", zorder=1)  # the line stops under its label
+        ax.text(x, len(ROWS) + 3.75, ("68.95 d only\n" if only else "both periods\n") + kind, ha="center", va="bottom", fontsize=6, color=colour)
     for event in EVENTS:
         ax.plot([marker_phase(event["time"])], [row_y(event["sector"])], marker="s" if event["kind"] == "shallow" else "o", ms=6, color=COLOURS[event["kind"]], mec="k", mew=0.5, zorder=5)
     ax.plot([marker_phase(EGRESS["time"])], [row_y(EGRESS["sector"])], marker="D", ms=5.5, color=ORANGE, mec="k", mew=0.5, zorder=5)
-    ax.plot([marker_phase(decisive_eclipse())], [row_y(114)], marker="o", ms=8, mfc="white", mec=ORANGE, mew=1.4, zorder=5)
+    ax.plot([marker_phase(march_eclipse())], [row_y(114)], marker="o", ms=8, mfc="white", mec=ORANGE, mew=1.4, zorder=5)
     ax.set_xlim(-0.02, 1.0)
-    ax.set_ylim(-0.7, len(ROWS) + 3.9)
+    ax.set_ylim(-0.7, len(ROWS) + 4.9)
     ax.set_yticks([])
     ax.set_xlabel("phase of the 137.90 d orbit (0 = shallow eclipse)", fontsize=7)
     ax.tick_params(labelsize=6.5)
@@ -204,8 +209,9 @@ def phase_diagram(ax, arrays, exposures, sn_arrays):
         plt.Line2D([], [], ls="", marker="|", ms=9, mew=1.3, color=ORANGE, label="ASAS-3 night in an eclipse only 68.95 d predicts"),
         plt.Line2D([], [], ls="", marker="|", ms=6, mew=0.6, color=SN_GREY, label="ASAS-SN night"),
         plt.Rectangle((0, 0), 1, 1, fill=False, ec=ORANGE, lw=0.6, label="ASAS-SN night in an eclipse only 68.95 d predicts"),
+        plt.Line2D([], [], ls="", marker="|", ms=8, mew=0.9, color=GAIA, label="Gaia DR4 double-lined velocities"),
     ]
-    ax.legend(handles=handles, fontsize=6, frameon=False, ncol=5, loc="upper center", bbox_to_anchor=(0.45, -0.2), handletextpad=0.3, columnspacing=0.9)
+    ax.legend(handles=handles, fontsize=6, frameon=False, ncol=5, loc="upper center", bbox_to_anchor=(0.45, -0.15), handletextpad=0.3, columnspacing=0.9)
 
 
 def eclipses(ax):
@@ -226,6 +232,39 @@ def eclipses(ax):
     handles, _ = ax.get_legend_handles_labels()
     handles.append(plt.Line2D([], [], ls="-", lw=1.2, color="k", label="S101, possible egress (flagged)"))  # a line like the other entries: the points are too small to show in a legend
     ax.legend(handles=handles, fontsize=6.2, frameon=False, loc="lower left", handlelength=1.2, borderaxespad=0.2, labelspacing=0.3)
+
+
+def phase_68(t):
+    """The phase of the 68.95 d orbit (DELTA_T / 26) of a time in BTJD, 0 at the shallow eclipse, in 0 to 1."""
+    return ((np.asarray(t) - SHALLOW_ANCHOR) / P26) % 1.0
+
+
+def dr4_curves(orbits, points=400):
+    """(phases of 68.95 d, velocity of DR4's primary, of its secondary) of DR4's SB2 orbit over one cycle near DR4's reference epoch J2017.5, from which its t_periastron is counted."""
+    row = orbits["SB2"]
+    start = SHALLOW_ANCHOR - np.round((SHALLOW_ANCHOR - dr4.REFERENCE_EPOCH) / P26) * P26
+    phases = np.linspace(0, 1, points)
+    first, second = dr4.velocities(start + phases * P26, row["period"], row["center_of_mass_velocity"], row["semi_amplitude_primary"], row["semi_amplitude_secondary"], row["eccentricity"],
+                                   np.radians(row["arg_periastron"]), dr4.REFERENCE_EPOCH + row["t_periastron"])
+    return phases, first, second
+
+
+def velocities(ax, orbits, epochs):
+    """Panel (d): DR4's double-lined velocities, swapped where DR4 flags a reordering, folded at 68.95 d, with DR4's SB2 orbit; the phases of the two eclipses are marked."""
+    v1, e1, v2, e2 = dr4.swapped(epochs)
+    folded = phase_68(epochs["t"])
+    phases, first, second = dr4_curves(orbits)
+    for x, kind in ((0.0, "shallow"), (float(phase_68(DEEP_ANCHOR)), "deep")):
+        ax.axvline(x, color=COLOURS[kind], lw=1.0, zorder=1)
+    ax.plot(phases, first, "-", color=GAIA, lw=1.1, zorder=2, label="DR4 orbit, primary")
+    ax.plot(phases, second, "--", color=GAIA_OTHER, lw=1.1, zorder=2, label="DR4 orbit, secondary")
+    ax.errorbar(folded, v1, e1, fmt="o", ms=3, color=GAIA, elinewidth=0.7, zorder=3, label="DR4 velocities, primary")
+    ax.errorbar(folded, v2, e2, fmt="s", ms=3, mfc="white", color=GAIA_OTHER, elinewidth=0.7, zorder=3, label="DR4 velocities, secondary")
+    ax.set_xlim(-0.02, 1.0)
+    ax.set_ylim(-75, 75)
+    ax.set_xlabel("phase of the 68.95 d orbit (0 = shallow eclipse; red line = deep eclipse)", fontsize=7.5)
+    ax.set_ylabel("radial velocity (km/s)", fontsize=7.5)
+    ax.legend(fontsize=6, frameon=False, ncol=4, loc="upper center", handlelength=1.4, columnspacing=0.9)
 
 
 def error_scale(arrays):
@@ -285,17 +324,19 @@ def asas(ax, path=None, null=None, arrays=None):
     return int(win.sum()), amplitude, sigma
 
 
-def make(out, asas_path=None, null=None, neowise_path=None, asassn_path=None):
+def make(out, asas_path=None, null=None, neowise_path=None, asassn_path=None, dr4_rows=None):
     """Draw the figure into the file `out` and into a PDF of the same name, the format the Note uses; return the numbers of panel (c)."""
     plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7})
-    fig = plt.figure(figsize=(6.5, 6.0))
-    grid = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.85], hspace=0.62, wspace=0.34)
-    a, b, c = fig.add_subplot(grid[0, :]), fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[1, 1])
+    fig = plt.figure(figsize=(6.5, 8.2))
+    grid = fig.add_gridspec(3, 2, height_ratios=[1.12, 0.85, 0.7], hspace=0.62, wspace=0.34)
+    a, b, c, d = fig.add_subplot(grid[0, :]), fig.add_subplot(grid[1, 0]), fig.add_subplot(grid[1, 1]), fig.add_subplot(grid[2, :])
+    orbits, epochs = dr4.read() if dr4_rows is None else dr4_rows
     arrays = stacked(nightly_means(read_rows(asas_path)))  # the ASAS-3 file is read once, for panels (a) and (c)
-    phase_diagram(a, arrays, neowise.read_exposures(neowise_path), asassn.read_nights(asassn_path)[0])
+    phase_diagram(a, arrays, neowise.read_exposures(neowise_path), asassn.read_nights(asassn_path)[0], epochs["t"])
     eclipses(b)
     numbers = asas(c, None, null, arrays)
-    for axis, label in ((a, "(a)"), (b, "(b)"), (c, "(c)")):
+    velocities(d, orbits, epochs)
+    for axis, label in ((a, "(a)"), (b, "(b)"), (c, "(c)"), (d, "(d)")):
         axis.set_title(label, fontsize=8, loc="left", fontweight="bold")
     fig.savefig(out, dpi=300, bbox_inches="tight")
     fig.savefig(Path(out).with_suffix(".pdf"), bbox_inches="tight")  # the AAS accepts PDF figures and not PNG; the PNG is for the README

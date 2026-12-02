@@ -1,4 +1,4 @@
-"""The public data: the SPOC 2-minute and QLP light curves of TIC 292292315 and the ASAS-3 light curve, fetched, checksummed and read.
+"""The public data: the SPOC 2-minute and QLP light curves of TIC 292292315, the ASAS-3 light curve, the NEOWISE rows and the Gaia DR4 bulk files, fetched, checksummed and read.
 
 SPOC files are in the public bucket `stpubdata` (https://registry.opendata.aws/tess/), listed with S3 ListObjectsV2; QLP files come from the MAST download service (https://archive.stsci.edu/hlsp/qlp). A file is never
 replaced; data/checksums.json holds the sha256 of each and a file that does not match is refused."""
@@ -151,7 +151,9 @@ def ensure_manual(name, directory=DATA, checksums=None):
 
 
 def fetch(record=False, directory=DATA, get=http_get):
-    """Download the nine SPOC light curves, the four QLP light curves, the ASAS-3 file and the two NEOWISE queries, and check the ASAS-SN file that the repository holds; return {name: path}."""
+    """Download the nine SPOC light curves, the four QLP light curves, the ASAS-3 file, the two NEOWISE queries and the two Gaia DR4 bulk files, and check the ASAS-SN file that the repository holds; return {name: path}."""
+    from hd170312 import dr4
+
     checksums = read_checksums()
     paths = {}
     for sector in SECTORS:
@@ -166,6 +168,8 @@ def fetch(record=False, directory=DATA, get=http_get):
     paths[name] = ensure(name, ASAS_URL.format(designation=ASAS_DESIGNATION), directory, checksums, record, get)
     paths[ASASSN_FILE] = ensure_manual(ASASSN_FILE, directory, checksums)
     for name, url in (("neowise/l1b_10arcsec.csv", neowise_target_url()), ("neowise/l1b_visit_field_600arcsec.csv", neowise_field_url())):
+        paths[name] = ensure(name, url, directory, checksums, record, get)
+    for name, url in dr4.URLS.items():
         paths[name] = ensure(name, url, directory, checksums, record, get)
     if record:
         CHECKSUMS.write_text(json.dumps(dict(sorted(checksums.items())), indent=1) + "\n")

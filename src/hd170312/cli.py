@@ -12,13 +12,21 @@ def command(function):
 
 @command
 def fetch(arguments):
-    """Download the TESS light curves and the ASAS-3 file into data/ and check them against data/checksums.json (--record adds the files that have no checksum)."""
+    """Download the public data into data/ and check it against data/checksums.json (--record adds the files that have no checksum)."""
     from hd170312 import data
 
     paths = data.fetch(record=arguments.record)
     for name, path in paths.items():
         print(f"{name}: {data.sha256(path)} {path.stat().st_size} bytes")
     return 0
+
+
+@command
+def dr4(arguments):
+    """Gaia DR4: its SB2 and astrometric orbit rows, and a refit of its double-lined epoch velocities at 68.95 and 137.90 d; write out/dr4.json. About a minute of one core."""
+    from hd170312 import dr4 as module
+
+    return output("dr4", module.analyse(*module.read()))
 
 
 @command
@@ -71,7 +79,7 @@ def alias(arguments):
 
 @command
 def forecast(arguments):
-    """Fit the ephemeris of each period to the three eclipse times and predict the eclipses in TESS sector 114, with the deciding eclipse of the shortest period; write out/forecast.json."""
+    """Fit the ephemeris of each period to the three eclipse times and predict the eclipses in TESS sector 114, with the deep eclipse of 2027 March 11 that 68.95 d predicts; write out/forecast.json."""
     from hd170312 import forecast as module
     from hd170312.events import fit_events
 
@@ -79,8 +87,7 @@ def forecast(arguments):
     events = [{"time": e["time"], "error": e["error"], "kind": e["kind"]} for e in found.values()]
     rows = module.forecast(events)
     separation = [e for e in events if e["kind"] == "shallow"][-1]["time"] - next(e for e in events if e["kind"] == "shallow")["time"]
-    ground = module.only_shortest(events, low=module.btjd_of(module.NOTE_DATE), high=module.SECTOR_114[0])
-    return output("forecast", {"separation": separation, "separation_over_139": separation / 139, "deciding": module.deciding_eclipse(rows), "sector_114": module.SECTOR_114, "by_N": rows, "predicted_eclipses_in_the_window": module.minimum_gap(rows), "eccentricity": module.eccentricity(rows), "only_68_95_before_sector_114": ground})
+    return output("forecast", {"separation": separation, "separation_over_139": separation / 139, "march_2027": module.march_eclipse(rows), "sector_114": module.SECTOR_114, "by_N": rows, "predicted_eclipses_in_the_window": module.minimum_gap(rows), "eccentricity": module.eccentricity(rows)})
 
 
 @command
@@ -169,7 +176,7 @@ def neowise(arguments):
     return output("neowise", {**module.visit_numbers(rows), "comparison_stars": len(shifts), "comparison_largest_shift": max(shifts.values()), "comparison_shifts": shifts, "visit_dips": module.dip_null(rows)})
 
 
-ORDER = ["fetch", "eclipses", "radius", "flagged", "qlp", "search", "alias", "forecast", "asas-preregistered", "asas-pooled", "asassn", "neowise", "figure"]
+ORDER = ["fetch", "dr4", "eclipses", "radius", "flagged", "qlp", "search", "alias", "forecast", "asas-preregistered", "asas-pooled", "asassn", "neowise", "figure"]
 
 
 @command

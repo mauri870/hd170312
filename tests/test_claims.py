@@ -56,7 +56,7 @@ def test_without_the_group_the_search_is_skipped_and_its_claims_are_neither_pass
 
 
 def test_every_claim_has_a_statement_and_one_of_the_questions():
-    assert len(claims.QUESTIONS) == 11 and len(set(claims.QUESTIONS)) == 11
+    assert len(claims.QUESTIONS) == 12 and len(set(claims.QUESTIONS)) == 12
     for claim in CLAIMS:
         assert claim.get("statement", "").strip() and not claim["statement"].endswith("."), claim["id"]
         assert claim.get("question") in claims.QUESTIONS, claim["id"]

@@ -10,7 +10,6 @@ from hd170312.eclipses import assign_cycles, fit_ephemeris, predict
 SECTOR_114 = (4449.5, 4478.5)  # BTJD at 0 h UT of the planned start and stop
 DIVISORS = (1, 2, 3, 4, 9, 13, 26)
 JD_OFFSET = 2457000.0
-NOTE_DATE = "2026-11-11"  # the date of the Note; the eclipses that only 68.95 d predicts are listed from it to sector 114
 
 
 def _fit(events, divisor):
@@ -59,8 +58,8 @@ def calendar_date(btjd):
     return arrival_utc(btjd).strftime("%Y-%m-%d")
 
 
-def deciding_eclipse(rows, window=SECTOR_114):
-    """The deeper-kind eclipse that only the shortest period predicts in the window: (N, prediction) of the largest N, with the days before the end of the window and the JD and date."""
+def march_eclipse(rows, window=SECTOR_114):
+    """The deeper-kind eclipse that the shortest period, 68.95 d, predicts in the window and the others do not: (N, prediction) of the largest N, with the days before the end of the window and the JD and date."""
     divisor = max(rows)
     inside = [p for p in rows[divisor]["predictions"] if p["kind"] == "deep" and window[0] <= p["time"] <= window[1]]
     if not inside:
@@ -70,13 +69,6 @@ def deciding_eclipse(rows, window=SECTOR_114):
     return {"N": divisor, **prediction, "jd": prediction["time"] + JD_OFFSET, "date": calendar_date(prediction["time"]), "days_before_the_end": float(window[1] - prediction["time"]), "deeper_eclipses_in_the_window_of_the_other_periods": {n: [float(t) for t in times] for n, times in others.items()}}
 
 
-def btjd_of(date):
-    """The BTJD of 0 h UTC of a calendar date, the inverse of calendar_date."""
-    from astropy.time import Time
-
-    return float(Time(date, scale="utc").tdb.jd - JD_OFFSET)
-
-
 def eccentricity(rows):
     """{N: {phase_of_deep, e_cos_omega_at_least}}: the phase of the deep eclipse after the shallow one in each period's fit, and the lower bound on the eccentricity it implies, |e cos w| = (pi / 2) |phase - 1/2|, to first order in e (Winn 2010, in Exoplanets, ed. Seager, eq. 33: the secondary eclipse falls at P / 2 (1 + 4 e cos w / pi) after the primary)."""
     bounds = {}
@@ -84,23 +76,6 @@ def eccentricity(rows):
         phase = ((row["epochs"]["deep"] - row["epochs"]["shallow"]) / row["period"]) % 1.0
         bounds[divisor] = {"phase_of_deep": float(phase), "e_cos_omega_at_least": float(np.pi / 2 * abs(phase - 0.5))}
     return bounds
-
-
-def only_shortest(events, low, high, shortest=26, longer=13):
-    """The eclipses of each kind that P = separation / shortest predicts between BTJD low and high and P = separation / longer does not (none of its eclipses of the same kind within 0.5 d), with their errors and their UTC dates and times at the geocentre."""
-    short, long_ = _fit(events, shortest), _fit(events, longer)
-    rows = []
-    for kind in short["kinds"]:
-        others = [long_["epochs"][kind] + cycle * long_["period"] for cycle in range(-200, 200)]
-        first = int(np.ceil((low - short["epochs"][kind]) / short["period"]))
-        last = int(np.floor((high - short["epochs"][kind]) / short["period"]))
-        for cycle in range(first, last + 1):
-            time, error = predict(short, kind, cycle)
-            also = any(abs(time - other) < 0.5 for other in others)
-            if not also:
-                utc = arrival_utc(time)
-                rows.append({"kind": kind, "cycle": cycle, "time": time, "error": error, "date": utc.strftime("%Y-%m-%d"), "utc": utc.strftime("%Y-%m-%d %H:%M"), "also_137_90": also})
-    return sorted(rows, key=lambda row: row["time"])
 
 
 def minimum_gap(rows, window=SECTOR_114):

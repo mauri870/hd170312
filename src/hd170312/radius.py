@@ -8,9 +8,9 @@ import numpy as np
 # (VizieR J/A+A/600/A30/table25, read on 2026-11-11 at the mirror vizier.nao.ac.jp with Teff = 6500 to 6750, logg = 3.5, Z = 0, xi = 2: aLSM 0.2028 and 0.1843, bLSM 0.3226 and 0.3280).
 CLARET = {6500.0: (0.2028, 0.3226), 6750.0: (0.1843, 0.3280)}
 TEFF = 6645.0  # K, TESS Input Catalog v8.2 (the effective temperature of the SPOC data validation report of the star, whose log g is 3.51)
-# The radii of A in solar radii: the TIC radius (Stassun et al. 2019, AJ 158, 138) and the radii that fits of two spherical stars need at 68.95 d and 137.90 d, which the Note gives (24 and 34 percent below the TIC radius);
-# the repository does not compute the fits of two stars.
-RADII_OF_A = {"TIC": 3.46, "two stars, 68.95 d": 2.64, "two stars, 137.90 d": 2.27}
+# The radii of A in solar radii: the TIC radius (Stassun et al. 2019, AJ 158, 138) and the radius that a fit of two spherical stars needs at 68.95 d, which the Note gives (24 percent below the TIC radius);
+# the repository does not compute the fit of two stars.
+RADII_OF_A = {"TIC": 3.46, "two stars, 68.95 d": 2.64}
 
 
 def limb_darkening(teff):
