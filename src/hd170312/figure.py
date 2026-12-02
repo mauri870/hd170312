@@ -134,8 +134,8 @@ def segments(times, step=PHASE_STEP):
 
 
 NEOWISE_GREY = "0.35"
-GAIA = "#1b7837"  # Gaia DR4: its row of panel (a) and the primary of DR4's orbit in panel (d)
-GAIA_OTHER = "#762a83"  # the secondary in panel (d)
+GAIA = "#1b7837"  # Gaia DR4: its row of panel (a) and A, the primary of DR4's orbit, in panel (d)
+GAIA_OTHER = "#762a83"  # B in panel (d)
 SN_GREY = "0.72"  # the ASAS-SN nights, lighter than the ASAS-3 ones
 
 
@@ -256,10 +256,10 @@ def velocities(ax, orbits, epochs):
     phases, first, second = dr4_curves(orbits)
     for x, kind in ((0.0, "shallow"), (float(phase_68(DEEP_ANCHOR)), "deep")):
         ax.axvline(x, color=COLOURS[kind], lw=1.0, zorder=1)
-    ax.plot(phases, first, "-", color=GAIA, lw=1.1, zorder=2, label="DR4 orbit, primary")
-    ax.plot(phases, second, "--", color=GAIA_OTHER, lw=1.1, zorder=2, label="DR4 orbit, secondary")
-    ax.errorbar(folded, v1, e1, fmt="o", ms=3, color=GAIA, elinewidth=0.7, zorder=3, label="DR4 velocities, primary")
-    ax.errorbar(folded, v2, e2, fmt="s", ms=3, mfc="white", color=GAIA_OTHER, elinewidth=0.7, zorder=3, label="DR4 velocities, secondary")
+    ax.plot(phases, first, "-", color=GAIA, lw=1.1, zorder=2, label="DR4 orbit, A (primary)")
+    ax.plot(phases, second, "--", color=GAIA_OTHER, lw=1.1, zorder=2, label="DR4 orbit, B")
+    ax.errorbar(folded, v1, e1, fmt="o", ms=3, color=GAIA, elinewidth=0.7, zorder=3, label="DR4 velocities, A")
+    ax.errorbar(folded, v2, e2, fmt="s", ms=3, mfc="white", color=GAIA_OTHER, elinewidth=0.7, zorder=3, label="DR4 velocities, B")
     ax.set_xlim(-0.02, 1.0)
     ax.set_ylim(-75, 75)
     ax.set_xlabel("phase of the 68.95 d orbit (0 = shallow eclipse; red line = deep eclipse)", fontsize=7.5)

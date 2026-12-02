@@ -431,7 +431,7 @@ tolerance = 1.0
 [[claim]]
 id = 'companion-radius-lower-bound'
 question = 'Is the companion a star?'
-statement = "Whichever eclipse is B in front of A, B has a radius of at least 0.72 solar radii (the shallow eclipse, with the radius of A from the two-star fit at 68.95 days and limb darkening)"
+statement = "B, in front of A at the shallow eclipse, has a radius of at least 0.72 solar radii (with the radius of A from the two-star fit at 68.95 days and limb darkening)"
 command = 'radius'
 path = ['conservative', 'radius_of_b']
 expected = 0.72

@@ -430,12 +430,24 @@ def test_the_legend_calls_the_egress_possible_and_flagged_and_the_2027_eclipse_p
     plt.close(fig)
 
 
-def test_the_orbit_of_panel_d_passes_through_dr4_velocities_in_dr4_order_and_the_eclipses_fall_near_its_conjunctions():
+def test_the_orbit_of_panel_d_passes_through_dr4_velocities_in_dr4_order():
     orbits, epochs = dr4_rows()
     v1, _, v2, _ = dr4.swapped(epochs)
     phases, first, second = figure.dr4_curves(orbits, points=4000)
     at = figure.phase_68(epochs["t"])
     assert np.sqrt(np.mean((v1 - np.interp(at, phases, first)) ** 2)) < 8 and np.sqrt(np.mean((v2 - np.interp(at, phases, second)) ** 2)) < 8
-    for eclipse in (0.0, float(figure.phase_68(figure.DEEP_ANCHOR))):
-        near = np.abs(((phases - eclipse + 0.5) % 1) - 0.5) < 0.035
-        assert np.min(np.abs(first[near] - second[near])) < 4, "an eclipse is a conjunction: the two velocities cross there"
+
+
+def test_b_is_in_front_at_the_shallow_eclipse_and_a_at_the_deep_one_in_dr4s_orbit():
+    """At a conjunction cos(nu + omega) is zero, so v1 - v2 is (K1 + K2) e cos(omega), not zero on this eccentric orbit. The primary is behind where its velocity falls through that value and in front where it rises through it."""
+    orbits, _ = dr4_rows()
+    row = orbits["SB2"]
+    phases, first, second = figure.dr4_curves(orbits, points=200_000)
+    level = (row["semi_amplitude_primary"] + row["semi_amplitude_secondary"]) * row["eccentricity"] * np.cos(np.radians(row["arg_periastron"]))
+    offset = first - second - level
+    crossings = np.flatnonzero(np.diff(np.sign(offset)) != 0)
+    for eclipse, falls, days in ((0.0, True, 1.75), (float(figure.phase_68(figure.DEEP_ANCHOR)), False, -0.09)):
+        away = (phases[crossings] - eclipse + 0.5) % 1 - 0.5
+        nearest = crossings[np.argmin(np.abs(away))]
+        assert (offset[nearest + 1] < offset[nearest]) == falls, eclipse
+        assert away[np.argmin(np.abs(away))] * figure.P26 == pytest.approx(days, abs=0.1), eclipse

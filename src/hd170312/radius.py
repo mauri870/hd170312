@@ -38,7 +38,7 @@ def lower_bound(depth, radius_of_a, coefficients=None):
 def table(events):
     """{limb_darkening, cases, conservative}: for each kind of eclipse (its depth is that of the shallower eclipse of the kind) and each radius of A, the bound without and with limb darkening; `conservative` is the smallest of all.
 
-    events are the fits of hd170312.events. The bound holds whichever eclipse is B in front of A: the shallow eclipse gives the smaller one."""
+    events are the fits of hd170312.events. In the orbit of Gaia DR4 the shallow eclipse has B in front of A, and the bound it gives is also the smaller of the two."""
     coefficients = limb_darkening(TEFF)
     depths = {kind: min(event["depth"] for event in events.values() if event["kind"] == kind) for kind in ("shallow", "deep")}
     cases = [{"kind": kind, "depth": depths[kind], "radius_of_a_from": source, "radius_of_a": radius_of_a, "limb_darkening": limb, "radius_of_b": lower_bound(depths[kind], radius_of_a, coefficients if limb else None)}
