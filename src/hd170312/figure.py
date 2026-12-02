@@ -101,7 +101,7 @@ def phase(t):
 
 
 DEEP_PHASE = float(phase(DEEP_ANCHOR))
-# The four lines of panel (a): (phase, kind, only 68.95 d predicts it): the eclipses that both periods predict and, half an orbit later, those that only 68.95 d predicts.
+# The four lines of panel (a): (phase, kind, only 68.95 d predicts it): cycle 1, the eclipses that both periods predict, and cycle 2, half an orbit of 137.90 d away, those that only 68.95 d predicts. A cycle of 68.95 d is a deep eclipse and the shallow one after it, and cycle 1 ends at phase 0.
 LINES = [(0.0, "shallow", False), (DEEP_PHASE, "deep", False), (0.5, "shallow", True), ((DEEP_PHASE + 0.5) % 1.0, "deep", True)]
 ROWS = [*SECTORS, 114]
 YEARS = {13: 2019, 39: 2021, 66: 2023, 93: 2025, 94: 2025, 100: 2026, 101: 2026, 102: 2026, 103: 2026}
@@ -141,7 +141,7 @@ SN_GREY = "0.72"  # the ASAS-SN nights, lighter than the ASAS-3 ones
 
 def phase_diagram(ax, arrays, exposures, sn_arrays, gaia_times):
     """Panel (a): one row for each sector with the phases of the 137.90 d orbit that its cadences cover (dark grey QUALITY 0, light grey the cadences flagged for scattered light; sector 114 planned, hatched), the lines of the eclipses that both
-    periods predict and of those that only 68.95 d predicts, the four observed eclipses, the egress of sector 101 and the eclipse of 2027 March 11, above sector 13 a row of the NEOWISE visits (`exposures`, as neowise.read_exposures gives them) at their phase, the visit
+    periods predict (cycle 1 of 68.95 d) and of those that only 68.95 d predicts (cycle 2), the four observed eclipses, the egress of sector 101 and the eclipse of 2027 March 11, above sector 13 a row of the NEOWISE visits (`exposures`, as neowise.read_exposures gives them) at their phase, the visit
     with the eclipse that only 68.95 d predicts in orange, above it a row of the ASAS-3 nights (`arrays`, as asas.stacked gives them) at their phase, the nights of the pre-registered test in orange and taller, above that a row of the ASAS-SN nights (`sn_arrays`) in light grey, each night in a window of the same test as a hollow orange rectangle the width of its window, centred on its epoch, and at the top a row of the times (`gaia_times`, BTJD) of Gaia DR4's double-lined velocities."""
     for sector in ROWS:
         y = row_y(sector)
@@ -183,7 +183,7 @@ def phase_diagram(ax, arrays, exposures, sn_arrays, gaia_times):
     for x, kind, only in LINES:
         colour = ORANGE if only else COLOURS[kind]
         ax.plot([x, x], [-0.55, len(ROWS) + 3.6], color=colour, lw=1.4 if only else 1.0, ls=(0, (3, 1.5)) if only else "-", zorder=1)  # the line stops under its label
-        ax.text(x, len(ROWS) + 3.75, ("68.95 d only\n" if only else "both periods\n") + kind, ha="center", va="bottom", fontsize=6, color=colour)
+        ax.text(x, len(ROWS) + 3.75, f"cycle {2 if only else 1}\n{kind}", ha="center", va="bottom", fontsize=6, color=colour)
     for event in EVENTS:
         ax.plot([marker_phase(event["time"])], [row_y(event["sector"])], marker="s" if event["kind"] == "shallow" else "o", ms=6, color=COLOURS[event["kind"]], mec="k", mew=0.5, zorder=5)
     ax.plot([marker_phase(EGRESS["time"])], [row_y(EGRESS["sector"])], marker="D", ms=5.5, color=ORANGE, mec="k", mew=0.5, zorder=5)
@@ -191,7 +191,7 @@ def phase_diagram(ax, arrays, exposures, sn_arrays, gaia_times):
     ax.set_xlim(-0.02, 1.0)
     ax.set_ylim(-0.7, len(ROWS) + 4.9)
     ax.set_yticks([])
-    ax.set_xlabel("phase of the 137.90 d orbit (0 = shallow eclipse)", fontsize=7)
+    ax.set_xlabel("phase over two cycles of the 68.95 d orbit (0 = shallow eclipse of cycle 1)", fontsize=7)
     ax.tick_params(labelsize=6.5)
     for side in ("left", "right", "top"):
         ax.spines[side].set_visible(False)
@@ -201,14 +201,14 @@ def phase_diagram(ax, arrays, exposures, sn_arrays, gaia_times):
         plt.Rectangle((0, 0), 1, 1, fc="white", ec="0.3", ls="--", lw=0.6, hatch="////", label="planned"),
         plt.Line2D([], [], ls="", marker="s", ms=5, color=COLOURS["shallow"], mec="k", mew=0.5, label="shallow eclipse seen"),
         plt.Line2D([], [], ls="", marker="o", ms=5, color=COLOURS["deep"], mec="k", mew=0.5, label="deep eclipse seen"),
-        plt.Line2D([], [], ls="", marker="D", ms=4.5, color=ORANGE, mec="k", mew=0.5, label="possible egress, flagged data (68.95 d only)"),
+        plt.Line2D([], [], ls="", marker="D", ms=4.5, color=ORANGE, mec="k", mew=0.5, label="possible egress, flagged data (cycle 2)"),
         plt.Line2D([], [], ls="", marker="o", ms=5, mfc="white", mec=ORANGE, mew=1.2, label="predicted eclipse, 2027 March 11"),
         plt.Rectangle((0, 0), 1, 1, color=NEOWISE_GREY, label="NEOWISE visit"),
-        plt.Line2D([], [], ls="", marker="v", ms=5, color=ORANGE, mec="k", mew=0.5, label="NEOWISE visit with the eclipse only 68.95 d predicts"),
+        plt.Line2D([], [], ls="", marker="v", ms=5, color=ORANGE, mec="k", mew=0.5, label="NEOWISE visit with a cycle-2 eclipse"),
         plt.Line2D([], [], ls="", marker="|", ms=6, mew=0.6, color="0.55", label="ASAS-3 night"),
-        plt.Line2D([], [], ls="", marker="|", ms=9, mew=1.3, color=ORANGE, label="ASAS-3 night in an eclipse only 68.95 d predicts"),
+        plt.Line2D([], [], ls="", marker="|", ms=9, mew=1.3, color=ORANGE, label="ASAS-3 night in a cycle-2 eclipse"),
         plt.Line2D([], [], ls="", marker="|", ms=6, mew=0.6, color=SN_GREY, label="ASAS-SN night"),
-        plt.Rectangle((0, 0), 1, 1, fill=False, ec=ORANGE, lw=0.6, label="ASAS-SN night in an eclipse only 68.95 d predicts"),
+        plt.Rectangle((0, 0), 1, 1, fill=False, ec=ORANGE, lw=0.6, label="ASAS-SN night in a cycle-2 eclipse"),
         plt.Line2D([], [], ls="", marker="|", ms=8, mew=0.9, color=GAIA, label="Gaia DR4 double-lined velocities"),
     ]
     ax.legend(handles=handles, fontsize=6, frameon=False, ncol=5, loc="upper center", bbox_to_anchor=(0.45, -0.15), handletextpad=0.3, columnspacing=0.9)
@@ -308,7 +308,7 @@ def asas(ax, path=None, null=None, arrays=None):
     ax.axhline(0, color="k", lw=0.4)
     ax.set_ylim(0.30, -0.10)  # fainter is down
     ax.set_xlim(-1.6, 1.6)
-    ax.set_xlabel("days from the epoch that only 68.95 d predicts", fontsize=7.5)
+    ax.set_xlabel("days from a cycle-2 eclipse", fontsize=7.5)
     ax.set_ylabel("ASAS-3 V (mag)", fontsize=7.5)
     ax.legend(fontsize=7, frameon=False, loc="lower left", handlelength=1.0, borderaxespad=0.2, labelspacing=0.3)
     null = stored_null() if null is None else null

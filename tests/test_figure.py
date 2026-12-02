@@ -249,7 +249,7 @@ def test_the_lines_of_panel_a_stop_below_their_labels(monkeypatch, tmp_path):
     import matplotlib.pyplot as plt
 
     fig, ax = _panel_a(monkeypatch, tmp_path)
-    labels = [text for text in ax.texts if "both periods" in text.get_text() or "68.95 d only" in text.get_text()]
+    labels = [text for text in ax.texts if text.get_text().startswith("cycle ")]
     lines = [line for line in ax.lines if len(set(line.get_xdata())) == 1 and len(line.get_ydata()) == 2]
     assert len(labels) == 4 and len(lines) == 4
     assert all(max(line.get_ydata()) < min(text.get_position()[1] for text in labels) for line in lines), "a line ends under the labels"
@@ -338,7 +338,7 @@ def test_each_visit_of_neowise_is_a_grey_bar_at_its_phase_and_one_of_them_lies_o
     for patch in grey:
         assert any(patch.get_x() - 1e-9 <= p <= patch.get_x() + patch.get_width() + 1e-9 for phases in visit_phases for p in phases)
     labels = [handle.get_label() for handle in ax.get_legend().legend_handles]
-    assert "NEOWISE visit" in labels and "NEOWISE visit with the eclipse only 68.95 d predicts" in labels
+    assert "NEOWISE visit" in labels and "NEOWISE visit with a cycle-2 eclipse" in labels
     plt.close(fig)
 
 
@@ -351,7 +351,7 @@ def test_the_neowise_visit_with_the_eclipse_that_only_68_95_d_predicts_carries_a
     assert len(triangles) == 1, "one triangle on the NEOWISE row"
     deep_only = next(x for x, kind, only in figure.LINES if only and kind == "deep")
     assert abs(triangles[0].get_xdata()[0] - deep_only) < 0.01, "the triangle sits on the dashed deep line"
-    handle = next(handle for handle in ax.get_legend().legend_handles if handle.get_label() == "NEOWISE visit with the eclipse only 68.95 d predicts")
+    handle = next(handle for handle in ax.get_legend().legend_handles if handle.get_label() == "NEOWISE visit with a cycle-2 eclipse")
     assert handle.get_marker() == "v", "the legend shows the triangle"
     plt.close(fig)
 
@@ -377,7 +377,7 @@ def test_the_asassn_row_is_above_the_asas_3_row_with_every_night_a_light_grey_ti
         boxes = [patch for patch in hollow if abs(patch.get_width() - duration / figure.P13) < 1e-9]
         assert len(boxes) == 5 and all(abs(patch.get_x() + patch.get_width() / 2 - dashed[kind]) < 1e-6 for patch in boxes), f"five {kind} windows, half a duration each side of the epoch on its dashed line"
     labels = [handle.get_label() for handle in ax.get_legend().legend_handles]
-    assert "ASAS-SN night" in labels and "ASAS-SN night in an eclipse only 68.95 d predicts" in labels
+    assert "ASAS-SN night" in labels and "ASAS-SN night in a cycle-2 eclipse" in labels
     assert all(patch.get_linewidth() < 1.3 for patch in hollow), "thinner than the filled ASAS-3 ticks (1.3)"
     plt.close(fig)
 
@@ -425,8 +425,10 @@ def test_the_legend_calls_the_egress_possible_and_flagged_and_the_2027_eclipse_p
 
     fig, ax = _panel_a(monkeypatch, tmp_path)
     labels = [handle.get_label() for handle in ax.get_legend().legend_handles]
-    assert "possible egress, flagged data (68.95 d only)" in labels and "predicted eclipse, 2027 March 11" in labels
+    assert "possible egress, flagged data (cycle 2)" in labels and "predicted eclipse, 2027 March 11" in labels
+    assert "ASAS-3 night in a cycle-2 eclipse" in labels
     assert not any(label in ("egress seen (68.95 d only)", "2027 March 11") for label in labels)
+    assert not any("only" in label for label in labels)
     plt.close(fig)
 
 
@@ -451,3 +453,25 @@ def test_b_is_in_front_at_the_shallow_eclipse_and_a_at_the_deep_one_in_dr4s_orbi
         nearest = crossings[np.argmin(np.abs(away))]
         assert (offset[nearest + 1] < offset[nearest]) == falls, eclipse
         assert away[np.argmin(np.abs(away))] * figure.P26 == pytest.approx(days, abs=0.1), eclipse
+
+
+def test_panel_a_names_the_two_cycles_of_68_95_d_and_its_axis_says_where_phase_0_is(monkeypatch, tmp_path):
+    """A cycle is a deep eclipse and the shallow one after it: cycle 1 ends at the shallow eclipse of phase 0 and holds the eclipses that 137.90 d also gives; cycle 2 holds the others, in dashed orange."""
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import to_rgb
+
+    fig, ax = _panel_a(monkeypatch, tmp_path)
+    assert ax.get_xlabel() == "phase over two cycles of the 68.95 d orbit (0 = shallow eclipse of cycle 1)"
+    found = {text.get_text().replace("\n", " "): (round(text.get_position()[0], 3), to_rgb(text.get_color()) == to_rgb(figure.ORANGE)) for text in ax.texts if text.get_text().startswith("cycle ")}
+    deep = round(figure.DEEP_PHASE, 3)
+    assert found == {"cycle 1 shallow": (0.0, False), "cycle 1 deep": (deep, False), "cycle 2 shallow": (0.5, True), "cycle 2 deep": (round((deep + 0.5) % 1.0, 3), True)}
+    assert (figure.DEEP_PHASE - 0.5) % 1.0 < 0.5 and (figure.DEEP_PHASE + 0.5) % 1.0 < 0.5, "each deep eclipse comes before the shallow eclipse of its cycle: cycle 1 over 0.5 to 1, cycle 2 over 0 to 0.5"
+    plt.close(fig)
+
+
+def test_the_axis_of_panel_c_counts_days_from_a_cycle_2_eclipse(tmp_path):
+    import matplotlib.pyplot as plt
+
+    fig, ax, _, _, _ = _panel_c(tmp_path, np.zeros(100))
+    assert ax.get_xlabel() == "days from a cycle-2 eclipse"
+    plt.close(fig)
